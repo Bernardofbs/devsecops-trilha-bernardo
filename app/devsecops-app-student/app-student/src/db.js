@@ -1,6 +1,5 @@
 // "Banco de dados" em memória, só para fins didáticos (sem necessidade de
-// instalar/configurar um banco real). Os dados são perdidos a cada restart —
-// isso é aceitável para os objetivos da trilha.
+// instalar/configurar um banco real). Os dados são perdidos a cada restart
 
 let tasks = [
   { id: 1, title: "Configurar ambiente", done: true, owner: "mentoria" },
