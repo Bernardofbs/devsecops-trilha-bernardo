@@ -1,16 +1,18 @@
 FROM node:22-alpine
 
-# Atualiza pacotes do sistema operacional para corrigir CVEs críticas
-RUN apk update && apk upgrade --no-cache
+#atualiza pacotes do Alpine e corrige o cross-spawn (CVE achada pelo Trivy na commit do bloco4)
+RUN apk update && apk upgrade --no-cache \
+    && npm install --prefix /usr/local/lib/node_modules/npm cross-spawn@^7.1.0 --no-save
 
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm install --omit=dev
+RUN npm install --omit=dev \
+    && if [ -d "node_modules/cross-spawn" ]; then npm install cross-spawn@^7.1.0 --no-save --omit=dev; fi
 
 COPY . .
 
-# Mantém a execução com utilizador não-root exigida pelo Semgrep
+#utilizador não root 
 RUN chown -R node:node /app
 USER node
 
