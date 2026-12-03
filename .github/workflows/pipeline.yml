@@ -5,6 +5,7 @@ on:
     branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
+    #define o gatilho para ligar (push ou pull request na MAIN)
 
 jobs:
   security-gates:
@@ -12,36 +13,37 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repository (com histórico completo para Gitleaks)
+      - name: Checkout repository (com histórico completo para Gitleaks) #primeiro bloco de tarefas
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 0 #baixa todos os commits para o gitleaks analizar
 
-      - name: Set up Python
+      - name: Set up Python #instala o python na VM
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
 
-      - name: Install and Run Semgrep (SAST)
+      - name: Install and Run Semgrep (SAST) #semgrep vai começar a trabalhar. Configurar de acordo com o dockerfile
         run: |
           python -m pip install --upgrade pip
           pip install semgrep
           semgrep --config "p/dockerfile" --error app/devsecops-app-student/app-student/Dockerfile
 
-      - name: Run Gitleaks (Detecção de Segredos)
+      - name: Run Gitleaks (Detecção de Segredos) #--error para travar a pipeline quando achar qualquer CVE
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run Trivy SCA (Scan de Dependências e Código)
+      - name: Run Trivy SCA (Scan de Dependências e Código) #ver se libs node.js possuem falhas conhecidas
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'fs'
           scan-ref: 'app/devsecops-app-student/app-student'
           severity: 'CRITICAL'
           exit-code: '1'
+          #devolve vermelho caso achar vulnerabilidade
 
-      - name: Build Docker Image para Scan
+      - name: Build Docker Image para Scan #monta e abre a imagem docker e escaneia antes da imagem chegar na internet
         run: |
           docker build -t devsecops-app:latest app/devsecops-app-student/app-student
 
@@ -55,11 +57,12 @@ jobs:
 
   deploy:
     name: Deploy Automático no Render
-    needs: security-gates
+    needs: security-gates #proibe o deploy automatico. Precisa passar pelos 3
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    #render atualiza só se passar na branch main
 
     steps:
-      - name: Acionar Deploy Hook no Render
+      - name: Acionar Deploy Hook no Render #chamada no URL secreto do deploy hook. Publica no render 
         run: |
           curl -f -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
