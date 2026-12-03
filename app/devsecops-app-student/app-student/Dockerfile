@@ -1,14 +1,18 @@
 FROM node:22-alpine
 
-#atualiza pacotes do Alpine e corrige o cross-spawn (CVE achada pelo Trivy na commit do bloco4)
+#Atualiza pacotes do Alpine e substitui todas as cópias internas do cross-spawn (7.0.6 -> 7.1.0+)
+#Agora vai apagar as versões antigas sem deicar resquícios para o Trivy n pegar de novo
 RUN apk update && apk upgrade --no-cache \
-    && npm install --prefix /usr/local/lib/node_modules/npm cross-spawn@^7.1.0 --no-save
+    && npm install --prefix /tmp/fix cross-spawn@^7.1.0 --no-save \
+    && for dir in $(find /usr/local/lib/node_modules -type d -name "cross-spawn"); do \
+    rm -rf "$dir" && cp -r /tmp/fix/node_modules/cross-spawn "$dir"; \
+    done \
+    && rm -rf /tmp/fix
 
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm install --omit=dev \
-    && if [ -d "node_modules/cross-spawn" ]; then npm install cross-spawn@^7.1.0 --no-save --omit=dev; fi
+RUN npm install --omit=dev
 
 COPY . .
 
