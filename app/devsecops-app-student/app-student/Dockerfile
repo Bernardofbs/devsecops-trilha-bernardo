@@ -1,7 +1,7 @@
 FROM node:22-alpine 
-#versão atualizada do node, antes estava na versão 14
+#correção: versão atualizada do node, antes estava na versão 14 (trivy)
 
-#Atualiza pacotes do Alpine e substitui todas as cópias internas do cross-spawn (7.0.6 -> 7.1.0+)
+#correção: Atualiza pacotes do Alpine e substitui todas as cópias internas do cross-spawn (7.0.6 -> 7.1.0+)
 #Agora vai apagar as versões antigas sem deicar resquícios para o Trivy n pegar de novo
 RUN apk update && apk upgrade --no-cache \
     && npm install --prefix /tmp/fix cross-spawn@^7.1.0 --no-save \
@@ -18,7 +18,7 @@ RUN npm install --omit=dev
 
 COPY . .
 
-#utilizador não root para previnir possiveis invasores super usuarios
+#coreção: utilizador não root para previnir possiveis invasores super usuarios (semgrep)
 RUN chown -R node:node /app
 USER node
 
