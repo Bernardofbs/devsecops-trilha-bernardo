@@ -1,8 +1,8 @@
 # Documentação Bloco04
 
-- Repositório: https://github.com/Bernardofbs/devsecops-trilha-bernardo
-- Render: https://devsecops-trilha-bernardo.onrender.com
-- Health Check: https://devsecops-trilha-bernardo.onrender.com/health
+- Repositório: <https://github.com/Bernardofbs/devsecops-trilha-bernardo>
+- Render: <https://devsecops-trilha-bernardo.onrender.com>
+- Health Check: <https://devsecops-trilha-bernardo.onrender.com/health>
 
 ---
 
@@ -13,6 +13,7 @@ Antes de qualquer outra ação, o ambiente local foi configurado utilizando VSCo
 Para conseguir realizar pushs via terminal no Pop Linux e permitir alterações nos arquivos workflow, foi criado um Personal Access Token para o dispositivo SACI PopOS, restringindo as permissões apenas para repositório e workflow. Ao fazer isso, evitei o uso da senha da conta e permite tirar o acesso apenas daquele computador sem afetar outros ambientes.
 
 A atomatização de deploys foi construída no GitHub Actions e funciona da seguinte forma:
+
 1. Gatilho (push ou pull_request na main): Sempre que uma alteração é enviada para a branch principal, o GitHub faz uma máquina virtual Linux limpa e temporária, seguindo os requisitos contidos no Dockerfile, e segue para as inspeções da pipeline para validar o projeto.
 
 2. Gates de segurança (security-gates): O código passa por três ferramentas de segurança respectivamente: Semgrep (SAST), Gitleaks (para senhas) e Trivy (SCA). Se qualquer uma delas encontrar uma falha crítica, ela retorna código de saída 1 (O codigo de erro "vermelho") e interrompe a pipeline na hora.
