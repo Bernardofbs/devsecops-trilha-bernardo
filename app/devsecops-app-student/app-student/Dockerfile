@@ -12,6 +12,7 @@ RUN apk update && apk upgrade --no-cache \
 
 WORKDIR /app
 #vai colocar as coisas daqui para baixo na pasta /app para n rodar junto com pastas linux
+#vai colocar as coisas daqui para baixo na pasta /app para n rodar junto com pastas linux
 
 COPY package.json package-lock.json* ./
 RUN npm install --omit=dev
